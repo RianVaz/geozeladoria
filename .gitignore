@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.idea/
+.vscode/
+.DS_Store
+# dados brutos grandes (shapefiles, etc.) não vão para o Git
+dados/brutos/
+*.zip

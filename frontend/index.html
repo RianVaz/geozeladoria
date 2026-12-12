@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GeoZeladoria – Ocorrências urbanas</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <aside id="painel">
+    <header>
+      <h1>GeoZeladoria</h1>
+      <p class="sub">Mapeamento de ocorrências urbanas</p>
+    </header>
+
+    <section>
+      <h2>Filtros</h2>
+      <label>Categoria
+        <select id="filtro-categoria"><option value="">Todas</option></select>
+      </label>
+      <label>Status
+        <select id="filtro-status">
+          <option value="">Todos</option>
+          <option value="aberta">Aberta</option>
+          <option value="em_andamento">Em andamento</option>
+          <option value="resolvida">Resolvida</option>
+        </select>
+      </label>
+      <p id="contador" class="contador">Carregando…</p>
+    </section>
+
+    <section>
+      <h2>Categorias</h2>
+      <ul id="legenda-categorias" class="legenda"></ul>
+    </section>
+
+    <section>
+      <h2>Bairros (ocorrências/km²)</h2>
+      <ul id="legenda-bairros" class="legenda"></ul>
+    </section>
+
+    <section>
+      <h2>Outras camadas</h2>
+      <ul class="legenda">
+        <li><span class="sw risco"></span>Área de risco</li>
+        <li><span class="sw unidade"></span>Unidade de atendimento</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p id="coord">Clique no mapa para ver as coordenadas.</p>
+      <p class="aviso">CSI803 – Banco de Dados Geográficos</p>
+    </footer>
+  </aside>
+
+  <main id="mapa"></main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
