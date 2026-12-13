@@ -1,37 +1,38 @@
-# Dados reais (Integrante 2)
+# Dados Reais – GeoZeladoria (João Monlevade/MG)
 
-Coloque os arquivos brutos (shapefile, GeoPackage, GeoJSON) em `dados/brutos/`
-(pasta ignorada pelo Git) e os **scripts** de importação nesta pasta.
+Esta pasta reúne os dados geográficos reais utilizados no sistema e os scripts de aquisição, tratamento e geração do arquivo de carga `db/init/04_dados_reais.sql`.
 
-## Fontes sugeridas
+## Fontes utilizadas
 
-| Camada                  | Fonte                                                                 |
-|-------------------------|-----------------------------------------------------------------------|
-| Bairros                 | Prefeitura municipal; IBGE – malhas do Censo 2022 (setores/bairros)   |
-| Unidades de atendimento | OpenStreetMap (Overpass Turbo / Geofabrik) ou levantamento manual     |
-| Áreas de risco          | Serviço Geológico do Brasil (SGB/CPRM) – setorização de risco; Defesa Civil |
+| Camada | Tabela no PostGIS | Origem | Feições | SRID original → destino |
+| :--- | :--- | :--- | :---: | :--- |
+| Divisão territorial (Setores Censitários) | `bairro` | IBGE – Malha de Setores Censitários do Censo 2022 (`MG_setores_CD2022`, filtro `CD_MUN = '3136207'`) | 122 | `EPSG:4674` (SIRGAS 2000) → `EPSG:4326` |
+| Áreas de risco geológico | `area_risco` | Serviço Geológico do Brasil (SGB/CPRM) – Setorização de risco alto e muito alto de João Monlevade (`MG_JOMON_SR_PRM_atualizado.shp`) | 22 | `EPSG:4674` / UTM 23S → `EPSG:4326` |
+| Unidades de atendimento | `unidade_atendimento` | OpenStreetMap (Overpass API – órgãos públicos, saúde, segurança e defesa civil em João Monlevade) | 11 | `EPSG:4326` → `EPSG:4326` |
 
-Sempre registre no README principal a fonte e a data de cada dado.
+> **Observação sobre a camada de bairros:** João Monlevade (`3136207`) não consta na malha oficial de bairros do IBGE (Censo 2022) e possui o campo `NM_BAIRRO` nulo nos setores censitários. Por isso, foram utilizados os 122 setores censitários oficiais do município, identificados por código do setor e situação (`Urbana` / `Rural`).
 
-## Exemplo de importação com ogr2ogr (GDAL)
+## Tratamento aplicado
+
+1. **Filtragem e reprojeção (QGIS):** recorte para o município de João Monlevade (`CD_MUN = '3136207'`) e reprojeção de `EPSG:4674` (SIRGAS 2000) para `EPSG:4326` (WGS 84), compatível com o banco e com o Leaflet. As medidas de área e distância no PostGIS utilizam `EPSG:31983` (SIRGAS 2000 / UTM 23S).
+2. **Padronização de atributos (`dados/gerar_sql.py`):**
+   - Mapeamento dos graus de risco do SGB (`Alto` e `Muito Alto`) para o `ENUM nivel_risco` do banco (`alto`).
+   - Classificação da tipologia em `alagamento` ou `deslizamento`.
+   - Remoção de duplicatas por nome/identificador.
+3. **Validação geométrica no PostGIS:** uso de `ST_Force2D`, `ST_MakeValid`, `ST_CollectionExtract(..., 3)` e `ST_Multi` para garantir geometrias 2D válidas no tipo `MultiPolygon`.
+4. **Reassociação espacial:** após substituir os dados fictícios do `03_seed.sql`, o script executa `UPDATE ocorrencia SET geom = geom;` para disparar o gatilho `tg_ocorrencia_define_bairro` e vincular as ocorrências existentes aos polígonos reais.
+
+## Como reproduzir a carga
+
+A partir da raiz do repositório:
 
 ```bash
-# Importa um shapefile de bairros para uma tabela de staging, reprojetando para 4326
-ogr2ogr -f PostgreSQL "PG:host=localhost dbname=geozeladoria user=geo password=geo" \
-  dados/brutos/bairros.shp -nln stg_bairro -t_srs EPSG:4326 \
-  -nlt PROMOTE_TO_MULTI -lco GEOMETRY_NAME=geom -overwrite
-```
+# 1. Coletar unidades de atendimento do OpenStreetMap
+python dados/coletar_osm.py
 
-Depois, transfira para a tabela definitiva tratando a geometria:
+# 2. Gerar o script SQL de carga (lê os GeoJSONs de dados/raw/)
+python dados/gerar_sql.py
 
-```sql
-TRUNCATE ocorrencia, bairro RESTART IDENTITY CASCADE;   -- remove dados fictícios
-
-INSERT INTO bairro (nome, geom)
-SELECT nome_bairro,                                     -- ajuste ao nome da coluna real
-       ST_Multi(ST_CollectionExtract(ST_MakeValid(geom), 3))
-  FROM stg_bairro;
-```
-
-> Com Docker, o `ogr2ogr` pode ser executado sem instalar o GDAL:
-> `docker run --rm --network host -v "$PWD/dados:/dados" ghcr.io/osgeo/gdal:alpine-small-latest ogr2ogr ...`
+# 3. Recriar o volume do banco no Docker para aplicar o 04_dados_reais.sql
+docker compose down -v
+docker compose up --build
