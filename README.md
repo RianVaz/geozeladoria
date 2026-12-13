@@ -76,15 +76,18 @@ geozeladoria/
 ├── db/init/              # SQL executado na criação do banco
 │   ├── 01_schema.sql     # tabelas, tipos, índices GiST, gatilhos espaciais
 │   ├── 02_views.sql      # visões com consultas espaciais (estatísticas, KNN)
-│   └── 03_seed.sql       # dados de exemplo FICTÍCIOS
+│   ├── 03_seed.sql       # ocorrências de exemplo FICTÍCIAS
+│   ├── 04_dados_reais.sql# setores (IBGE), áreas de risco (SGB) e unidades (OSM)
+│   └── 05_limite_consultas.sql # limite municipal, restrições espaciais, visões C8/C10
 ├── backend/app/
 │   ├── main.py           # aplicação FastAPI (serve API + frontend)
 │   ├── db.py             # pool de conexões e geração de GeoJSON
 │   ├── schemas.py        # modelos de entrada (Pydantic)
 │   └── routers/
 │       ├── camadas.py    # camadas do mapa em GeoJSON
-│       ├── ocorrencias.py# cadastro/atualização de ocorrências
-│       └── consultas.py  # consultas espaciais
+│       ├── ocorrencias.py# CRUD de ocorrências + validação no município
+│       ├── cadastros.py  # CRUD de unidades e áreas de risco
+│       └── consultas.py  # consultas espaciais C5–C10 e estatísticas
 ├── frontend/             # interface web com Leaflet
 ├── dados/                # scripts de importação de dados reais
 ├── docs/
@@ -93,19 +96,40 @@ geozeladoria/
 └── docker-compose.yml
 ```
 
-## API (v0.1)
+## Funcionalidades do mapa
 
-| Método | Rota                                   | Descrição                                       |
-|--------|----------------------------------------|-------------------------------------------------|
-| GET    | `/api/health`                          | Status da API e versão do PostGIS               |
-| GET    | `/api/categorias`                      | Categorias de ocorrência                        |
-| GET    | `/api/camadas/bairros`                 | Bairros + estatísticas (GeoJSON)                |
-| GET    | `/api/camadas/ocorrencias`             | Ocorrências (filtros: `categoria_id`, `status`, `bairro_id`) |
-| GET    | `/api/camadas/unidades`                | Unidades de atendimento                         |
-| GET    | `/api/camadas/areas-risco`             | Áreas de risco                                  |
-| POST   | `/api/ocorrencias`                     | Cadastra ocorrência (`latitude`, `longitude`, `categoria_id`, `descricao`) |
-| PATCH  | `/api/ocorrencias/{id}/status`         | Atualiza status                                 |
-| GET    | `/api/consultas/raio?lat=&lon=&raio_m=`| Ocorrências num raio (metros)                   |
+- Camadas: limite municipal, setores censitários (coroplético por ocorrências/km²), áreas de
+  risco, unidades de atendimento e ocorrências, com filtros por categoria e status.
+- **Nova ocorrência:** clicar no mapa abre o formulário; o banco recusa pontos fora do município.
+- **Busca por raio (C5):** clicar no mapa e listar as ocorrências a até X m.
+- **Desenhar área (C9):** marcar os vértices de um polígono e listar as ocorrências dentro dele.
+- **Mapa de calor** das pendências e **hotspots** por DBSCAN (C7).
+- **Cobertura das unidades (C6):** buffers de atendimento e ocorrências descobertas.
+- **Perto de área de risco (C10):** ocorrências a até 100 m de uma área de risco.
+- **Popup da ocorrência:** alterar status, editar descrição e excluir.
+- **Painel de estatísticas** (Chart.js) com o ranking de setores por pendências (C8).
+
+## API (v1.0)
+
+Documentação completa e testável em <http://localhost:8000/docs> (Swagger).
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/api/health` | Status da API e versão do PostGIS |
+| GET | `/api/categorias` | Categorias de ocorrência |
+| GET | `/api/camadas/{limite,bairros,ocorrencias,unidades,areas-risco}` | Camadas em GeoJSON |
+| GET | `/api/validar-ponto?lat=&lon=` | O ponto está dentro do município? (`ST_Within`) |
+| GET/POST | `/api/ocorrencias` · `/api/ocorrencias/{id}` | Detalhe e cadastro |
+| PUT/DELETE | `/api/ocorrencias/{id}` | Edição (inclusive mover o ponto) e exclusão |
+| PATCH | `/api/ocorrencias/{id}/status` | Atualiza o status |
+| GET/POST/PUT/DELETE | `/api/unidades` · `/api/areas-risco` | CRUD de unidades (ponto) e áreas de risco (polígono GeoJSON) |
+| GET | `/api/consultas/raio` | C5 – ocorrências num raio (`ST_DWithin` com geography) |
+| GET | `/api/consultas/cobertura` · `/descobertas` | C6 – buffers das unidades e ocorrências descobertas |
+| GET | `/api/consultas/clusters` · `/calor` | C7 – hotspots (`ST_ClusterDBSCAN`) e pontos do mapa de calor |
+| GET | `/api/consultas/ranking-bairros` | C8 – setores por pendências e prazo vencido |
+| POST | `/api/consultas/poligono` | C9 – ocorrências dentro de um polígono (`ST_GeomFromGeoJSON` + `ST_Within`) |
+| GET | `/api/consultas/distancia-risco` | C10 – distância até a área de risco mais próxima |
+| GET | `/api/consultas/estatisticas` | Totais por categoria, status e mês |
 
 ## Equipe
 
@@ -113,10 +137,12 @@ geozeladoria/
 |------------|----------------------------------------------------|
 | Rian Vaz Mauricio   | Fundação: problema, modelagem, banco, arquitetura  |
 | Vitor de Souza Leite   | Dados reais: aquisição, tratamento e carga         |
-| _Nome 3_   | Backend: consultas espaciais e regras de negócio   |
-| _Nome 4_   | Frontend: interações no mapa e visualizações       |
+| Vitor Gomes Ferreira | Backend: consultas espaciais C6–C10, CRUD, validação e estatísticas |
+| Vitor Gomes Ferreira / Gustavo Dias Miranda | Frontend: interações no mapa e visualizações; vídeo |
 
 Detalhes em [docs/PLANO.md](docs/PLANO.md). Regras de colaboração em [CONTRIBUTING.md](CONTRIBUTING.md).
 
-> ⚠️ Os dados de `03_seed.sql` são **fictícios** (bairros gerados por Diagrama de Voronoi)
-> e servem só para desenvolvimento. Os dados reais são carregados pelos scripts de `dados/`.
+> ⚠️ Os setores, as áreas de risco e as unidades são **dados reais** (IBGE 2022, SGB/CPRM e
+> OpenStreetMap, ver `dados/README.md`). As **ocorrências** de `03_seed.sql` são **fictícias**
+> (pontos aleatórios para demonstração); as que caíram fora do limite municipal são removidas
+> pelo `05_limite_consultas.sql`.

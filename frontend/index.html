@@ -11,7 +11,7 @@
   <aside id="painel">
     <header>
       <h1>GeoZeladoria</h1>
-      <p class="sub">Mapeamento de ocorrências urbanas</p>
+      <p class="sub">Mapeamento de ocorrências urbanas – João Monlevade/MG</p>
     </header>
 
     <section>
@@ -31,32 +31,89 @@
     </section>
 
     <section>
+      <h2>Ferramentas</h2>
+      <div class="botoes">
+        <button type="button" class="ferramenta" data-modo="cadastro" title="Clique no mapa para registrar">➕ Nova ocorrência</button>
+        <button type="button" class="ferramenta" data-modo="raio" title="Clique no mapa para buscar ao redor (C5)">◎ Busca por raio</button>
+        <button type="button" class="ferramenta" data-modo="poligono" title="Desenhe uma área no mapa (C9)">⬠ Desenhar área</button>
+        <button type="button" id="btn-limpar">✕ Limpar</button>
+      </div>
+      <label id="campo-raio" class="oculto">Raio: <strong id="raio-valor">500</strong> m
+        <input type="range" id="raio" min="100" max="3000" step="50" value="500">
+      </label>
+      <div id="acoes-desenho" class="botoes oculto">
+        <button type="button" id="btn-concluir" disabled>✔ Concluir área</button>
+        <button type="button" id="btn-desfazer">↶ Desfazer vértice</button>
+      </div>
+      <p id="dica" class="dica">Escolha uma ferramenta.</p>
+    </section>
+
+    <section>
+      <h2>Análises espaciais</h2>
+      <label class="check"><input type="checkbox" id="chk-calor"> Mapa de calor (pendentes)</label>
+      <label class="check"><input type="checkbox" id="chk-clusters"> Hotspots – DBSCAN (C7)</label>
+      <label class="check"><input type="checkbox" id="chk-cobertura"> Cobertura das unidades (C6)</label>
+      <label id="campo-cobertura" class="oculto sub-campo">Raio de atendimento:
+        <strong id="cobertura-valor">1000</strong> m
+        <input type="range" id="cobertura-raio" min="300" max="3000" step="100" value="1000">
+      </label>
+      <label class="check"><input type="checkbox" id="chk-risco"> Perto de área de risco ≤ 100 m (C10)</label>
+      <button type="button" id="btn-estatisticas" class="largo">📊 Painel de estatísticas</button>
+    </section>
+
+    <section id="secao-resultado" class="oculto">
+      <h2>Resultado</h2>
+      <div id="resultado"></div>
+    </section>
+
+    <section>
       <h2>Categorias</h2>
       <ul id="legenda-categorias" class="legenda"></ul>
     </section>
 
     <section>
-      <h2>Bairros (ocorrências/km²)</h2>
+      <h2>Setores (ocorrências/km²)</h2>
       <ul id="legenda-bairros" class="legenda"></ul>
     </section>
 
     <section>
       <h2>Outras camadas</h2>
       <ul class="legenda">
-        <li><span class="sw risco"></span>Área de risco</li>
-        <li><span class="sw unidade"></span>Unidade de atendimento</li>
+        <li><span class="sw risco"></span>Área de risco (SGB/CPRM)</li>
+        <li><span class="sw unidade"></span>Unidade de atendimento (OSM)</li>
+        <li><span class="sw limite"></span>Limite municipal (IBGE)</li>
       </ul>
     </section>
 
     <footer>
       <p id="coord">Clique no mapa para ver as coordenadas.</p>
-      <p class="aviso">CSI803 – Banco de Dados Geográficos</p>
+      <p class="aviso">CSI803 – Banco de Dados Geográficos · UFOP</p>
     </footer>
   </aside>
 
   <main id="mapa"></main>
 
+  <!-- Painel de estatísticas (Chart.js) -->
+  <div id="modal" class="oculto" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-caixa">
+      <header class="modal-topo">
+        <h2 id="modal-titulo">Painel de estatísticas</h2>
+        <button type="button" id="modal-fechar" aria-label="Fechar">✕</button>
+      </header>
+      <div id="kpis" class="kpis"></div>
+      <div class="graficos">
+        <figure><figcaption>Ocorrências por categoria</figcaption><canvas id="graf-categoria"></canvas></figure>
+        <figure><figcaption>Por status</figcaption><canvas id="graf-status"></canvas></figure>
+        <figure class="largo"><figcaption>Registradas e resolvidas por mês</figcaption><canvas id="graf-mes"></canvas></figure>
+      </div>
+      <h3>Setores com mais pendências (C8 – ST_Covers + prazo da categoria)</h3>
+      <table id="tabela-ranking" class="tabela"></table>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

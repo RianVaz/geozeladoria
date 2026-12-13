@@ -1,6 +1,9 @@
 """Conexão com o PostgreSQL/PostGIS e utilitários para gerar GeoJSON."""
 import os
+from contextlib import contextmanager
 
+from fastapi import HTTPException
+from psycopg import errors
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
@@ -13,13 +16,25 @@ pool = ConnectionPool(DATABASE_URL, min_size=1, max_size=10, open=False,
                       kwargs={"row_factory": dict_row})
 
 
+@contextmanager
+def erros_do_banco():
+    """Converte violações de restrições (gatilhos espaciais, CHECK, FK,
+    GeoJSON inválido) em respostas HTTP 422 com a mensagem do banco."""
+    try:
+        yield
+    except (errors.CheckViolation, errors.ForeignKeyViolation,
+            errors.InvalidParameterValue, errors.InternalError_) as e:
+        msg = (e.diag.message_primary or str(e)).strip()
+        raise HTTPException(422, msg) from None
+
+
 def fetch_all(sql: str, params: dict | None = None) -> list[dict]:
-    with pool.connection() as conn:
+    with erros_do_banco(), pool.connection() as conn:
         return conn.execute(sql, params or {}).fetchall()
 
 
 def fetch_one(sql: str, params: dict | None = None) -> dict | None:
-    with pool.connection() as conn:
+    with erros_do_banco(), pool.connection() as conn:
         return conn.execute(sql, params or {}).fetchone()
 
 

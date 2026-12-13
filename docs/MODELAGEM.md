@@ -111,3 +111,51 @@ SELECT id, categoria
   FROM vw_ocorrencia_detalhe
  WHERE ST_DWithin(geom::geography, ST_SetSRID(ST_MakePoint(-43.1735, -19.8126), 4326)::geography, 500);
 ```
+
+## 5. Limite municipal, integridade espacial e consultas C6–C10
+
+Script `db/init/05_limite_consultas.sql` (roda depois da carga dos dados reais).
+
+**Nova classe: `limite_municipio`** (geo-objeto polígono, `geometry(MultiPolygon, 4326)`),
+derivada dos 122 setores censitários por **união** (`ST_Union`) – uma operação do diagrama de
+transformação. Área resultante: 99,2 km² (a área oficial de João Monlevade é ≈ 99,2 km²).
+
+**Restrições de integridade espaciais** (aula 9) implementadas no banco:
+
+| Restrição | Como |
+|---|---|
+| Polígonos válidos (anéis fechados, sem auto-interseção) | `CHECK (ST_IsValid(geom))` em `bairro`, `area_risco` e `limite_municipio` |
+| Ocorrência **está contida em** Município | gatilho `tg_a_ocorrencia_valida_limite`: `ST_Within(ocorrencia, limite)`, senão erro (cadastro e edição) |
+| Unidade de atendimento **está contida em** Município | gatilho `tg_a_unidade_valida_limite` (`ST_Within`) |
+| Ocorrência **está contida em** Bairro | gatilho `tg_ocorrencia_define_bairro` (`ST_Covers`) – já existia |
+| Tipo e SRID da geometria | colunas tipadas `geometry(Point|MultiPolygon, 4326)` |
+
+As 11 ocorrências **fictícias** do seed que caíram fora do limite real foram removidas antes de
+criar o gatilho, para que a restrição valha para toda a tabela.
+
+**Visões e consultas novas**
+
+| Consulta | Onde | Funções PostGIS |
+|---|---|---|
+| C6 cobertura das unidades e ocorrências descobertas | `/api/consultas/cobertura`, `/descobertas` | `ST_Buffer` em UTM 23S (`ST_Transform(…, 31983)`), `ST_Union`, `ST_Intersection`, `NOT ST_DWithin` (geography) |
+| C7 hotspots | `/api/consultas/clusters` | `ST_ClusterDBSCAN` (em metros, UTM 23S), `ST_ConvexHull`, `ST_Collect` |
+| C8 ranking de setores | visão `vw_ranking_bairros` | junção espacial `ST_Covers(setor, ocorrência)` + prazo da categoria |
+| C9 ocorrências num polígono desenhado | `POST /api/consultas/poligono` | `ST_GeomFromGeoJSON`, `ST_MakeValid`, `ST_Within` |
+| C10 distância à área de risco mais próxima | visão `vw_ocorrencia_risco` | KNN `<->`, `ST_Distance` (geography) |
+
+## 6. Conferência com o mapeamento conceitual-físico (aula 10)
+
+| Etapa da aula | Situação no GeoZeladoria |
+|---|---|
+| 1. Classe → relação com a representação simplificada e chave | Bairro, Área de risco, Limite → `MultiPolygon`; Ocorrência, Unidade → `Point`; Categoria → tabela convencional. Chave artificial `SERIAL` em todas |
+| 3. Associação 1:N → chave estrangeira no lado N | `ocorrencia.categoria_id → categoria` |
+| Relacionamento espacial topológico → restrição de integridade (e não FK) | "contido em" Bairro e Município resolvidos por geometria (`ST_Covers` / `ST_Within`) em gatilhos; `bairro_id` é só um cache preenchido pelo gatilho |
+| Relacionamentos espaciais métricos | "mais próxima de" (KNN) e "a até X m" (`ST_DWithin`) ficam em visões/consultas, sem coluna |
+| 8. Atributos com domínio | `ENUM status_ocorrencia` e `nivel_risco`, `CHECK` em população, prazo e datas |
+| 9. Restrições de integridade espaciais | ver seção 5 |
+| Projeto lógico: lista de métodos (diagrama de transformação) | `ST_Union` (limite), `ST_Buffer` (cobertura), `ST_ClusterDBSCAN` (hotspots), `ST_Area`/densidade (coroplético) |
+
+> Não há diagrama OMT-G desenhado para este projeto (a modelagem OMT-G entregue antes pelo
+> grupo é de outro sistema). Se o professor cobrar, as tabelas acima servem de base para
+> desenhar as classes (Município, Setor, Área de risco = polígono; Ocorrência, Unidade = ponto;
+> Categoria = convencional) e as operações de transformação.
