@@ -1,0 +1,159 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nome": "NEOH - Núcleo Especializado em Oncologia e Hematologia",
+        "tipo": "Saúde"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -43.1898619,
+          -19.811306
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nome": "Polícia Rodoviária Federal - 4a SRPRF/MG",
+        "tipo": "Segurança"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -43.1509687,
+          -19.8498909
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nome": "Hospital Margarida",
+        "tipo": "Saúde"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -43.144188,
+          -19.8284837
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nome": "ABEB João Monlevade",
+        "tipo": "Saúde"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -43.1447791,
+          -19.8289501
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nome": "Centro de Saúde Padre Hildebrando de Freitas",
+        "tipo": "Saúde"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -43.1371448,
+          -19.8216578
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nome": "17ª Cia PM Independente",
+        "tipo": "Segurança"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -43.1595889,
+          -19.8124589
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nome": "4a DRPC-MG / SUAPI",
+        "tipo": "Segurança"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -43.152736,
+          -19.8161674
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nome": "Instituto Lemos",
+        "tipo": "Saúde"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -43.1824785,
+          -19.8077134
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nome": "Pronto Atendimento",
+        "tipo": "Saúde"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -43.1547097,
+          -19.8149631
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nome": "Prefeitura Municipal de João Monlevade",
+        "tipo": "Prefeitura / Administração"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -43.1762548,
+          -19.810819
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nome": "Unidade Básica de Saúde Cidade Nova",
+        "tipo": "Saúde"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -43.1923427,
+          -19.8194603
+        ]
+      }
+    }
+  ]
+}
