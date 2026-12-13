@@ -111,8 +111,8 @@ geozeladoria/
 
 | Integrante | Responsabilidade                                   |
 |------------|----------------------------------------------------|
-| _Nome 1_   | Fundação: problema, modelagem, banco, arquitetura  |
-| _Nome 2_   | Dados reais: aquisição, tratamento e carga         |
+| Rian Vaz Mauricio   | Fundação: problema, modelagem, banco, arquitetura  |
+| Vitor de Souza Leite   | Dados reais: aquisição, tratamento e carga         |
 | _Nome 3_   | Backend: consultas espaciais e regras de negócio   |
 | _Nome 4_   | Frontend: interações no mapa e visualizações       |
 
