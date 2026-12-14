@@ -137,8 +137,8 @@ Documentação completa e testável em <http://localhost:8000/docs> (Swagger).
 |------------|----------------------------------------------------|
 | Rian Vaz Mauricio   | Fundação: problema, modelagem, banco, arquitetura  |
 | Vitor de Souza Leite   | Dados reais: aquisição, tratamento e carga         |
-| Vitor Gomes Ferreira | Backend: consultas espaciais C6–C10, CRUD, validação e estatísticas |
-| Vitor Gomes Ferreira / Gustavo Dias Miranda | Frontend: interações no mapa e visualizações; vídeo |
+| Gustavo Dias Miranda | Backend: consultas espaciais C6–C10, CRUD, validação e estatísticas |
+| Vitor Gomes Ferreira | Frontend: interações no mapa e visualizações; vídeo |
 
 Detalhes em [docs/PLANO.md](docs/PLANO.md). Regras de colaboração em [CONTRIBUTING.md](CONTRIBUTING.md).
 
