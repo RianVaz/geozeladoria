@@ -42,3 +42,9 @@ def unidades():
 @router.get("/areas-risco")
 def areas_risco():
     return feature_collection("SELECT id, descricao, tipo, nivel, geom FROM area_risco")
+
+
+@router.get("/limite")
+def limite_municipio():
+    """Limite de João Monlevade (união dos setores censitários)."""
+    return feature_collection("SELECT id, nome, cod_ibge, geom FROM limite_municipio")
